@@ -1,0 +1,28 @@
+# xmake build output and caches
+build/
+.xmake/
+vsxmake*/
+compile_commands.json
+dist/
+
+# Plugin binaries
+*.dll
+*.pdb
+*.lib
+*.exp
+*.zip
+
+# Editors and IDEs
+.vs/
+.vscode/
+.cache/
+.clangd/
+*.user
+
+# Logs and crash dumps
+*.log
+*.dmp
+
+# Windows
+Thumbs.db
+desktop.ini

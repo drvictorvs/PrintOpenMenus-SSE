@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write  # only used to attach the zip to a release when a v* tag is pushed
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Configure
+        run: xmake config -y -m releasedbg
+
+      - name: Build
+        run: xmake build -y -v
+
+      # Lays the files out the way they go in the game's Data folder: SKSE/Plugins/PrintOpenMenus.dll (+ .pdb)
+      - name: Stage mod files
+        run: xmake install -y -o dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrintOpenMenus-SSE
+          path: dist/
+          if-no-files-found: error
+
+      - name: Zip for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: Compress-Archive -Path dist/* -DestinationPath "PrintOpenMenus-SSE-${{ github.ref_name }}.zip"
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PrintOpenMenus-SSE-${{ github.ref_name }}.zip
