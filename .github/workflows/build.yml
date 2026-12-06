@@ -32,6 +32,13 @@ jobs:
       - name: Stage mod files
         run: xmake install -y -o dist
 
+      - name: Check plugin
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -File dist | ForEach-Object { "{0,10}  {1}" -f $_.Length, (Resolve-Path -Relative $_.FullName) }
+          python -m pip install --quiet pefile
+          python .github/scripts/check_plugin.py dist/SKSE/Plugins/PrintOpenMenus.dll
+
       - uses: actions/upload-artifact@v4
         with:
           name: PrintOpenMenus-SSE
